@@ -1,21 +1,15 @@
+const { StatusCodes } = require('http-status-codes');
 const TicketService = require('../services/email-service');
+const { sendSuccessResponse, sendErrorResponse } = require('../utils');
+const { buildAppError } = require('../utils/errorHandler');
 
 const create = async (req, res) => {
     try {
         const response = await TicketService.createNotification(req.body);
-        return res.status(201).json({
-            success: true,
-            data: response,
-            err: {},
-            message: 'Successfully registered an email reminder'
-        });
+        return sendSuccessResponse(res, StatusCodes.CREATED, 'Successfully registered an email reminder', response, []);
     } catch (error) {
-        return res.status(500).json({
-            success: false,
-            data: response,
-            err: error,
-            message: 'unable to register an email reminder'
-        });
+        const appError = buildAppError(error, { serviceName: 'TicketController', controllerName: 'create' });
+        return sendErrorResponse(res, appError);
     }
 }
 

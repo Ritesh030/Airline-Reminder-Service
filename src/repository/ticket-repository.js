@@ -1,14 +1,15 @@
 const { NotificationTicket } = require('../models/index');
+const { buildAppError } = require('../utils/errorHandler');
 const { Op } = require("sequelize");
 
 class TicketRepository {
-    
+
     async getAll() {
         try {
             const tickets = await NotificationTicket.findAll();
             return tickets;
         } catch (error) {
-            throw error;
+            throw buildAppError(error, { serviceName: 'TicketRepository', controllerName: 'getAll' });
         }
     }
 
@@ -17,7 +18,7 @@ class TicketRepository {
             const ticket = await NotificationTicket.create(data);
             return ticket;
         } catch (error) {
-            throw error;
+            throw buildAppError(error, { serviceName: 'TicketRepository', controllerName: 'create' });
         }
     }
 
@@ -33,19 +34,19 @@ class TicketRepository {
             });
             return tickets;
         } catch (error) {
-            throw error;
+            throw buildAppError(error, { serviceName: 'TicketRepository', controllerName: 'get' });
         }
     }
 
     async update(ticketId, data) {
         try {
             const ticket = await NotificationTicket.findByPk(ticketId);
-            if(data.status)
+            if (data.status)
                 ticket.status = data.status;
             await ticket.save();
             return ticket;
         } catch (error) {
-            throw error;
+            throw buildAppError(error, { serviceName: 'TicketRepository', controllerName: 'update' });
         }
     }
 }
